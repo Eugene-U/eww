@@ -1,0 +1,39 @@
+// .calendar-win {
+//   	@include window-top-right;
+// 	padding: 10px 0 0 10px;
+// }
+// .calendar-time,
+// .calendar-date {
+// 	@include font;
+// 	font-size: 1.8rem;
+// 	color: $accent;
+// }
+// .calendar-sep {
+// 	background-color: $accent-light;
+// }
+// calendar {
+// 	@include font;
+// 	font-size: 1rem;
+// 	padding: 5px;
+
+// 	:selected {
+// 		color: $accent-light;
+// 	}
+
+// 	.header {
+// 		color: $foreground;
+// 	}
+
+// 	.highlight {
+// 		color: $accent;
+// 		font-weight: bold;
+// 	}
+
+// 	.button {
+// 		color: $accent-light;
+// 	}
+
+// 	:indeterminate {
+// 		color: $accent-dark;
+// 	}
+// }

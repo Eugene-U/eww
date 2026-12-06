@@ -1,3 +1,5 @@
+(deflisten active_window_data :initial "{\"title\":\"\",\"class\":\"\",\"empty\":true}" "./scripts/active-window-listen")
+
 (defwidget active_window []
 	(box
 		:class "active-window"

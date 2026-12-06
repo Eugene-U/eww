@@ -1,0 +1,46 @@
+(defvar active_monitor "")
+
+(include "./modules/workspaces.yuck")
+(include "./modules/active-window.yuck")
+(include "./modules/datetime.yuck")
+
+(defwidget tray-group [?halign]
+	(box
+		:class "tray-group"
+		:halign {halign ?: "start"}
+		:spacing 5
+		:space-evenly false
+		(children)
+	)
+)
+
+(defwindow bar [monitor_name screen]
+	:monitor screen
+	:geometry (geometry :x "0%"
+		:y "0%"
+		:width "100%"
+		:height "32px"
+		:anchor "top center"
+	)
+	:stacking "fg"
+	:windowtype "dock"
+	:exclusive true
+	:wm-ignore false
+	(overlay
+		(centerbox
+			:class "bar"
+			(tray-group (workspaces :monitor monitor_name))
+			(active_window)
+			(tray-group :halign "end" (datetime))
+		)
+		(box
+			:class "bar-active-line"
+			:style {active_monitor == monitor_name
+				? "background-color: #d6acff;"
+				: "background-color: #392b4d;"}
+			:halign "fill"
+			:valign "end"
+			:height 2
+		)
+	)
+)

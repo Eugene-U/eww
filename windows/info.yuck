@@ -1,0 +1,46 @@
+(defpoll timefull :interval "1s" "date '+%H:%M:%S'")
+(defpoll datefull :interval "1s" "date '+%d.%m.%y'")
+
+(defwindow calendar
+	:monitor 0
+	:stacking "overlay"
+	:env "LC_TIME=ru_RU.utf8"
+	:geometry (geometry
+		:x "0%"
+		:y "0%"
+		:anchor "top right"
+		:width "0px"
+		:height "0px"
+	)
+    (revealer
+        :transition "slidetop"
+        :duration "300ms"
+        (box
+            :class "calendar-win"
+            :orientation "v"
+            :spacing "5"
+            :space-evenly "false"
+            (box
+                :orientation "v"
+                :halign "center"
+                :spacing "2"
+                :space-evenly "false"
+                (label
+                    :text timefull
+                    :class "calendar-time"
+                )
+                (box
+                    :height "2px"
+                    :class "calendar-sep"
+                )
+                (label
+                    :text datefull
+                    :class "calendar-date"
+                )
+            )
+            (box
+                (calendar)
+            )
+        )
+    )
+)

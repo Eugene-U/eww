@@ -1,0 +1,18 @@
+(defpoll day :interval "30s" "date '+%-d'")
+(defpoll month :interval "30s" "LC_TIME=ru_RU.UTF-8 date '+%b'")
+(defpoll time :interval "1s" "date '+%H:%M'")
+
+(defwidget datetime []
+	(button
+		:class "datetime tray-button"
+		:onclick "eww open --toggle calendar"
+		(box
+			:spacing 5
+			:space-evenly false
+			(label :class "date" :text day)
+			(label :class "date month" :text month)
+			(label :class "date" :text "·")
+			(label :class "time" :text time)
+		)
+	)
+)

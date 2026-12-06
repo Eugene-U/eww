@@ -1,82 +1,139 @@
 # eww config
 
-Конфигурация [Eww](https://elkowar.github.io/eww/) для статус-бара в [Hyprland](https://hyprland.org/) (два монитора).
+Конфигурация [Eww](https://elkowar.github.io/eww/) для панели в [Hyprland](https://hyprland.org/):
+отдельный бар на каждом мониторе и всплывающий календарь.
+
+## Компоненты
+
+- **Рабочие столы** — по 10 локальных слотов на монитор, интеграция с плагином
+  [`split-monitor-workspaces`](https://github.com/Duckonaut/split-monitor-workspaces).
+- **Активное окно** — заголовок с обрезкой длинных строк.
+- **Дата и время** — день, месяц (русская локаль) и часы; по клику открывается календарь.
+- **Индикатор активного монитора** — нижняя линия бара подсвечивает монитор в фокусе.
 
 ## Окна
 
-- `bar-left` — бар на мониторе `0` (`HDMI-A-1`)
-- `bar-right` — бар на мониторе `1` (`DP-1`)
+### `bar`
 
-Каждое окно — док-панель сверху (`32px`, `exclusive`, `centerbox`-лейаут). В текущем состоянии в барах отображаются:
+Док-панель сверху (`windows/bar.yuck`): высота `32px`, `exclusive`, раскладка `centerbox`.
+Для каждого монитора запускается свой экземпляр с id `bar-<screen>`; имя монитора и индекс
+передаются аргументами `monitor_name` и `screen`.
 
-- **слева** — виджет рабочих столов для соответствующего монитора;
+Содержимое бара:
+
+- **слева** — рабочие столы соответствующего монитора;
 - **по центру** — заголовок активного окна;
-- **справа** — заглушка (`test` / `another`);
-- **снизу** — тонкая линия-индикатор активного монитора (цвет зависит от переменной `active_monitor`, обновляется из `hyprland.lua`).
+- **справа** — дата и время;
+- **снизу** — линия толщиной `2px`, цвет которой зависит от переменной `active_monitor`.
+
+### `calendar`
+
+Окно календаря (`windows/info.yuck`) на мониторе `0`: текущее время, дата и месячная сетка.
+Содержимое показывается через `revealer` с анимацией `slidetop`. Клик по дате и времени в
+баре переключает окно `calendar` (`eww open --toggle calendar`).
 
 ## Структура
 
 ```text
 .
-├── eww.yuck                  # точки входа, окна и компоновка баров
-├── eww.scss                  # подключение стилей
+├── eww.yuck                  # точки входа (include окон)
+├── eww.scss                  # подключение стилей и глобальные правила
 ├── css/
 │   ├── _colors.scss          # цветовая палитра
-│   ├── _bar.scss             # стили бара
+│   ├── _bar.scss             # стили бара и тултипов
 │   ├── _workspaces.scss      # стили рабочих столов
-│   └── _active-window.scss   # стили виджета активного окна
+│   ├── _active-window.scss   # стили заголовка активного окна
+│   ├── _datetime.scss        # стили даты и времени
+│   └── _info.scss            # стили календаря (сейчас закомментированы)
 ├── modules/
-│   ├── variables.yuck        # глобальные переменные
 │   ├── workspaces.yuck       # виджет рабочих столов
-│   └── active-window.yuck    # виджет активного окна
+│   ├── active-window.yuck    # виджет активного окна
+│   └── datetime.yuck         # виджет даты и времени
+├── windows/
+│   ├── bar.yuck              # окно бара и его компоновка
+│   └── info.yuck             # окно календаря
 └── scripts/
-    └── workspaces-listen     # демон состояния рабочих столов Hyprland
+    ├── start.sh              # запуск окон для конкретного монитора
+    ├── workspaces-listen     # демон состояния рабочих столов
+    └── active-window-listen  # демон активного окна
 ```
 
 ## Рабочие столы
 
-`scripts/workspaces-listen` (Python 3) получает состояние из `hyprctl -j monitors/workspaces` и слушает события Hyprland через `.socket2.sock`, выводя JSON для `deflisten`. Интегрирован с плагином [`split-monitor-workspaces`](https://github.com/Duckonaut/split-monitor-workspaces) (`count = 10`, персистентные воркспейсы).
+`scripts/workspaces-listen` (Python 3) получает состояние из `hyprctl -j monitors` и
+`hyprctl -j workspaces`, затем слушает события Hyprland через `.socket2.sock` и выводит JSON
+для `deflisten`. Изменения применяются с дебаунсом 50 мс.
 
-Для каждого монитора формируется 10 слотов с полями:
+Для каждого монитора формируется 10 слотов со следующими полями:
 
-- `local` / `global` — локальный и глобальный номер рабочего стола (`local = ((global - 1) % 10) + 1`);
+- `local` / `global` — локальный и глобальный номер рабочего стола
+  (`local = ((global - 1) % 10) + 1`);
 - `active` — активный рабочий стол на мониторе;
 - `occupied` — есть открытые окна;
 - `persistent` — постоянный рабочий стол.
 
-Клик по кнопке переключает рабочий стол через `hyprctl dispatch 'hl.dsp.focus({ workspace = <global> })'`.
+В баре кнопка показывает локальный номер (слот `10` отображается как `0`), активный слот
+выделяется заливкой, занятый — подчёркиванием. Клик переключает рабочий стол через
+`hyprctl dispatch 'hl.dsp.focus({ workspace = <global> })'`.
 
 ## Активное окно
 
-`scripts/active-window-listen` (Python 3) получает данные из `hyprctl -j activewindow` и слушает события Hyprland (`activewindow`, `open/close/movewindow`, `focusedmon`, `workspace` и др.) через `.socket2.sock`, выводя JSON для `deflisten`:
+`scripts/active-window-listen` (Python 3) получает данные из `hyprctl -j activewindow` и
+слушает события Hyprland (`activewindow`, `openwindow`/`closewindow`, `movewindow`,
+`focusedmon`, `workspace` и др.) через `.socket2.sock`, выводя JSON для `deflisten`:
 
 - `title` — заголовок окна;
 - `class` — класс приложения;
 - `empty` — нет активного окна.
 
-Виджет отображает заголовок по центру (с обрезкой длинных строк); при отсутствии активного окна текст пустой.
+Виджет отображает заголовок по центру с ограничением ширины (`limit-width 60`) и обрезкой;
+при отсутствии активного окна текст пустой.
+
+## Дата и время
+
+`modules/datetime.yuck` обновляет день, месяц и время через `defpoll` и показывает их в
+правой части бара. Клик по виджету переключает окно `calendar`.
 
 ## Зависимости
 
-- `eww`
-- `Hyprland` (`hyprctl`, Lua config / `hl.dsp` dispatch), плагин `split-monitor-workspaces`
-- `python3`
-- переменные окружения Hyprland: `XDG_RUNTIME_DIR`, `HYPRLAND_INSTANCE_SIGNATURE` (для подписки на `.socket2.sock`)
+- `eww`;
+- `Hyprland` с Lua-конфигом (`hyprctl`, dispatch `hl.dsp`);
+- плагин `split-monitor-workspaces`;
+- `python3`;
+- переменные окружения Hyprland: `XDG_RUNTIME_DIR` и `HYPRLAND_INSTANCE_SIGNATURE`
+  (нужны для подписки на `.socket2.sock`);
+- шрифт `JetBrains Nerd Font Mono`.
 
 ## Запуск
 
-```sh
-# открыть оба бара
-eww --config ~/.config/eww open-many bar-left bar-right
+Рекомендуемый способ — автозапуск из Hyprland: для каждого монитора вызывается
 
-# перезагрузка конфига/стилей
+```sh
+~/.config/eww/scripts/start.sh <monitor_name> <screen_index>
+```
+
+Скрипт под блокировкой (`flock`) открывает окна `bar-<screen>` и `calendar-<screen>`,
+передавая имя монитора и индекс экрана.
+
+```sh
+# перечитать конфиг и стили
 eww --config ~/.config/eww reload
 
-# закрыть окна
-eww --config ~/.config/eww close bar-left bar-right
+# закрыть все окна
+eww --config ~/.config/eww close-all
 ```
 
 ## Примечания
 
-- Имена мониторов, их порядок и привязка окон заданы в `eww.yuck` (`HDMI-A-1`, `DP-1`). При другой конфигурации мониторов их нужно обновить.
-- Количество локальных воркспейсов зафиксировано как `COUNT = 10` в `scripts/workspaces-listen` и должно соответствовать `workspace_count` в конфиге `split-monitor-workspaces`.
+- Имена мониторов и индексы не захардкожены в конфиге Eww: они передаются из
+  `hyprland.lua` при автозапуске (в порядке мониторов).
+- Окно `calendar` привязано к монитору `0`, при этом `start.sh` открывает экземпляр
+  `calendar-<screen>` для каждого монитора, а виджет даты и времени переключает окно с id
+  `calendar`. Это стоит синхронизировать при дальнейшей доработке.
+- Переменная `active_monitor` обновляется Hyprland при смене фокуса монитора:
+  `eww update active_monitor=<monitor>`.
+- Количество локальных рабочих столов зафиксировано как `COUNT = 10` в
+  `scripts/workspaces-listen` и должно соответствовать настройке плагина
+  `split-monitor-workspaces`.
+- Стили календаря в `css/_info.scss` сейчас закомментированы.
+- `_legacy/` — старый конфиг, исключён из git (`.gitignore`) и не используется.

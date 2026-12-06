@@ -1,10 +1,12 @@
-(defwidget workspaces [monitor_name]
+(deflisten workspaces_data :initial "{}" "~/.config/eww/scripts/workspaces-listen")
+
+(defwidget workspaces [monitor]
 	(box
 		:class "workspaces"
 		:orientation "h"
 		:space-evenly false
 		:halign "start"
-		(for ws in {workspaces_data[monitor_name] ?: []}
+		(for ws in {workspaces_data[monitor] ?: []}
 			(button
 				:class "ws ${ws.active ? "active" : ""} ${ws.occupied ? "occupied" : "empty"}"
 				:onclick "/usr/bin/hyprctl dispatch 'hl.dsp.focus({ workspace = ${ws.global} })'"

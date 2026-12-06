@@ -1,0 +1,9 @@
+.datetime {
+    font-size: 1rem;
+    & .date {
+        color: $accent;
+        &.month {
+            font-size: .9rem;
+        }
+    }
+}

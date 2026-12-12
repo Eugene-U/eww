@@ -1,0 +1,53 @@
+(defpoll media-status :interval "1s" "playerctl status || echo 'stopped'")
+(defpoll media-title :interval "1s" "playerctl metadata title 2>/dev/null")
+(defpoll media-poster :interval "5s" "scripts/media-poster.sh")
+(defpoll media-position :interval "3s" "playerctl position 2>/dev/null | cut -d. -f1")
+(defpoll media-duration :interval "3s" "echo $(( $(playerctl metadata mpris:length 2>/dev/null) / 1000000 ))")
+
+(defwidget media []
+    (eventbox
+        :class "media"
+        :visible {media-status != "stopped"}
+        (box
+            :orientation "h"
+            :space-evenly "false"
+            :spacing "0"
+
+            (box
+                :class "poster-wrapper"
+                (image
+                    :class "poster"
+                    :path media-poster
+                    :image-width 16
+                    :image-height 16
+                )
+            )
+            (overlay
+                :class "track-progress"
+                (scale
+                    :class "scale"
+                    :value media-position
+                    :min 0
+                    :max media-duration
+                    :onchange ""
+                    :active false
+                )
+                (label
+                    :halign "start"
+                    :valign "center"
+                    :class "title"
+                    :active false
+                    :text media-title
+                )
+                (box
+                    :orientation "h"
+                    :spacing "5"
+                    :class "control"
+                    (button :onclick "playerctl previous" :class "previous" "󰒮")
+                    (button :onclick "playerctl play-pause" :class "play-pause" "${media-status == 'Playing' ? '󰏤' : '󰐊'}")
+                    (button :onclick "playerctl next" :class "next" "󰒭")
+                )
+            )
+        )
+    )
+)

@@ -1,8 +1,8 @@
 (defpoll timefull :interval "1s" "date '+%H:%M:%S'")
 (defpoll datefull :interval "1s" "date '+%d.%m.%y'")
 
-(defwindow calendar
-	:monitor 0
+(defwindow info [monitor_name screen]
+	:monitor screen
 	:stacking "overlay"
 	:env "LC_TIME=ru_RU.utf8"
 	:geometry (geometry

@@ -3,6 +3,8 @@
 (include "./modules/workspaces.yuck")
 (include "./modules/active-window.yuck")
 (include "./modules/datetime.yuck")
+(include "./modules/keyboard.yuck")
+(include "./modules/media.yuck")
 
 (defwidget tray-group [?halign]
 	(box
@@ -31,7 +33,7 @@
 			:class "bar"
 			(tray-group (workspaces :monitor monitor_name))
 			(active_window)
-			(tray-group :halign "end" (datetime))
+			(tray-group :halign "end" (media) (keyboard) (datetime))
 		)
 		(box
 			:class "bar-active-line"

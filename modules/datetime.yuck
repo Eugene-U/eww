@@ -6,7 +6,6 @@
 (defwidget datetime []
 	(button
 		:class "datetime tray-button"
-		:onclick "eww open --toggle calendar"
 		(box
 			:spacing 5
 			:space-evenly false

@@ -1,0 +1,8 @@
+(defpoll keyboard :interval "500ms" "hyprctl -j devices | jq -r '[.keyboards[] | select(.main)][0].active_keymap' | awk '/Russian/{print \"RU\"; next} {print \"EN\"}'")
+
+(defwidget keyboard []
+	(label
+	:class "keyboard"
+	:text keyboard
+	)
+)

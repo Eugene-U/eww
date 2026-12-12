@@ -1,0 +1,42 @@
+
+.media {
+  	background-color: $surface-hover;
+	border-radius: $radius;
+
+	.poster-wrapper {
+		padding: 2px 5px;
+		background-color: $accent-muted;
+		border-top-left-radius: $radius;
+		border-bottom-left-radius: $radius;
+	}
+	.scale {
+		min-width: 150px;
+	}
+	.title {
+		font-size: .8rem;
+		font-weight: 600;
+	}
+	.scale trough {
+		min-height: 22px;
+	}
+	.scale highlight {
+		background-color: $accent-muted;
+		border-top-right-radius: $radius;
+		border-bottom-right-radius: $radius;
+	}
+	.title, .comtrol {
+		transition: opacity .3s ease;
+	}
+	.control {
+		opacity: 0;
+		color: $accent;
+
+		& button:hover {
+			color: $fg;
+		}
+	}
+	&:hover {
+		.title { opacity: 0; }
+		.control { opacity: 1; }
+	}
+}

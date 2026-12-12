@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-WINDOWS=(bar calendar)
+WINDOWS=(bar info)
 
 if [[ $# -ne 2 ]]; then
     echo "usage: $0 <monitor_name> <screen_index>" >&2

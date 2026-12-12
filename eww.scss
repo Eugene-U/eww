@@ -3,6 +3,8 @@
 @import 'css/workspaces';
 @import 'css/active-window';
 @import 'css/datetime';
+@import 'css/media';
+@import 'css/keyboard';
 @import 'css/info';
 
 * {
@@ -12,7 +14,7 @@
 
 .tray-button {
 	padding: 0 5px;
-    border-radius: 5px;
+    border-radius: $radius;
     transition: background 0.15s ease;
     &:hover {
         background-color: $surface-hover;

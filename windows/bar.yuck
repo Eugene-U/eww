@@ -16,8 +16,8 @@
 	)
 )
 
-(defwindow bar [monitor_name screen]
-	:monitor screen
+(defwindow bar [monitor_name]
+	:monitor monitor_name
 	:geometry (geometry :x "0%"
 		:y "0%"
 		:width "100%"
